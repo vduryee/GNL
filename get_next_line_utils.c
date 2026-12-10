@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_next_line_utils.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: vduryee <vduryee@student.42.fr>            +#+  +:+       +#+        */
+/*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:25:50 by vduryee           #+#    #+#             */
-/*   Updated: 2026/11/10 16:22:42 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/10 13:45:07 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ char	*ft_strchr(const char *s, int c)
 	}
 	if (c == '\0')
 		return ((char *)&s[i]);
-	return (-1);
+	return (NULL);
 }
 
 char	*ft_strjoin(char const *s1, char const *s2)
@@ -52,7 +52,7 @@ char	*ft_strjoin(char const *s1, char const *s2)
 	if (!s1 || !s2)
 		return (NULL);
 	len = ft_strlen(s1) + ft_strlen(s2);
-	res = malloc(sizeof(char) * len + 1);
+	res = malloc(len + 1);
 	if (!res)
 		return (NULL);
 	i = 0;
@@ -73,27 +73,25 @@ char	*ft_strjoin(char const *s1, char const *s2)
 char	*ft_strdup(const char *s)
 {
 	char	*dst;
-	char	c;
 	size_t	i;
 	size_t	len;
 
+	if (!s)
+		return (NULL);
 	len = ft_strlen(s);
-	dst = malloc(sizeof(char) * (len + 1));
-	if (dst == NULL)
-		return (0);
+	dst = malloc(len + 1);
+	if (!dst)
+		return (NULL);
 	i = 0;
 	while (s[i])
 	{
-		c = s[i];
-		dst[i] = c;
-		if (c == '\0')
-			return (len);
+		dst[i] = s[i];
 		i++;
 	}
 	dst[i] = '\0';
-	// ft_strlcpy(dst, s, (len + 1));
 	return (dst);
 }
+
 char	*ft_substr(char const *s, unsigned int start, size_t len)
 {
 	size_t	i;
