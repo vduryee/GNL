@@ -6,39 +6,67 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:24:52 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/10 16:44:26 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/10 17:44:37 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
+
 //remove this before final push
 #include <stdio.h>
 
-char *get_next_line(int fd)
+char	*get_next_line(int fd)
 {
-	char	*buffer;
-	size_t	bytes_read;
+	char		*buffer;
+	int			bytes_read;
+	char		*new_line;
 	// open the file
 	// read n bytes (n defined by the BUFFER_SIZE)
 	buffer = malloc(BUFFER_SIZE);
 	bytes_read = read(fd, buffer, BUFFER_SIZE);
-	if (bytes_read != BUFFER_SIZE)
-		return (NULL);
+	if (bytes_read <= 0)
+	{
+		free(buffer);
+		return (0);
+	}
 	// put what is read inside a temporary storage
 	// continue until end of line
 	// when EOL is found, fetch the corresponding substr
 	// and allocate memory to put it into a new str
 	// call the function until end of file
-	return (buffer);
+	new_line = save_line(buffer);
+	return (new_line);
 }
 
-// char	*save_line(char *line_buffer)
-// {
-// 	//read until \n or \0
-// 	//line_buffer = '\0';
-// 	//some substr shenanigan
-// 	//return (substr);	
-// }
+char	*save_line(char *line_buffer)
+{
+	//read until \n or \0
+	//line_buffer = '\0';
+	//some substr shenanigan
+	//return (substr);	
+	static char	*stash;
+	char		*dup;
+	char		*ptr;
+	char		*new_line;
+	
+	dup = ft_strdup(line_buffer);
+	if (!dup)
+	{
+		free(line_buffer);
+		return (0);
+	}
+	free(line_buffer);
+	ptr = ft_strchr(dup, '\n');
+	if (ptr != NULL)
+	{
+		new_line = ft_substr(dup, 0, (size_t)(ptr - dup + 1));
+		stash = ft_strjoin(ptr, "\0");
+		free(dup);
+	}
+	stash = ft_strjoin(ptr, "\0");
+	printf("stash: %s\n", stash);
+	return (new_line);
+}
 
 int main ()
 {

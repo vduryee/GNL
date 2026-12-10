@@ -6,7 +6,7 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:26:11 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/10 13:12:03 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/10 17:44:34 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,5 +27,7 @@ char	*ft_substr(char const *s, unsigned int start, size_t len);
 char	*ft_strchr(const char *s, int c);
 char	*ft_strjoin(char const *s1, char const *s2);
 char	*ft_strdup(const char *s);
+char	*save_line(char *line_buffer);
+char	*get_next_line(int fd);
 
 #endif
