@@ -6,111 +6,125 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:24:52 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/11 10:26:34 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/11 13:13:32 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-//remove this before final push
-#include <stdio.h>
-
 char	*get_next_line(int fd)
 {
-	static char *stash;
+	static char	*stash;
 	char		*buffer;
-	int			bytes_read;
+	char		*joined;
+	ssize_t		bytes_read;
 	char		*new_line;
-	char		*ptr;
-	// open the file
-	// read n bytes (n defined by the BUFFER_SIZE)
+
+	if (stash && ft_strchr(stash, '\n'))
+		return (save_line(&stash));
 	buffer = malloc(BUFFER_SIZE + 1);
-	bytes_read = read(fd, buffer, BUFFER_SIZE);
-	if (bytes_read <= 0)
-	{
-		free(buffer);
-		return (0);
-	}
-	buffer[bytes_read] = '\0';
-	stash = ft_strdup(buffer);
-	ptr = ft_strchr(stash, '\n');
-	while (ptr == NULL)
+	if (!buffer)
+		return (NULL);
+	while (1)
 	{
 		bytes_read = read(fd, buffer, BUFFER_SIZE);
-		if (bytes_read <= 0)
+		if (bytes_read < 0)
 		{
 			free(buffer);
-			return (stash);
+			free(stash);
+			stash = NULL;
+			return (NULL);
 		}
+		if (bytes_read == 0)
+			break ;
 		buffer[bytes_read] = '\0';
-		stash = ft_strjoin(stash, buffer);
-		ptr = ft_strchr(stash, '\n');	
+		if (!stash)
+			stash = ft_strdup("");
+		if (!stash)
+		{
+			free(buffer);
+			return (NULL);
+		}
+		joined = ft_strjoin(stash, buffer);
+		if (!joined)
+		{
+			free(buffer);
+			free(stash);
+			stash = NULL;
+			return (NULL);
+		}
+		free(stash);
+		stash = joined;
+		if (ft_strchr(stash, '\n'))
+			break ;
 	}
-	new_line = save_line(stash);
 	free(buffer);
-	// put what is read inside a temporary storage
-	// continue until end of line
-	// when EOL is found, fetch the corresponding substr
-	// and allocate memory to put it into a new str
-	// call the function until end of file
+	if (!stash)
+		return (NULL);
+	new_line = save_line(&stash);
 	return (new_line);
 }
 
-char	*save_line(char *line_buffer)
+char	*save_line(char **line_buffer)
 {
-	//read until \n or \0
-	//line_buffer = '\0';
-	//some substr shenanigan
-	//return (substr);	
-	char		*dup;
 	char		*ptr;
 	char		*new_line;
-	
-	dup = ft_strdup(line_buffer);
-	if (!dup)
+	char		*rest;
+	size_t		len;
+
+	if (!line_buffer || !*line_buffer)
+		return (NULL);
+	ptr = ft_strchr(*line_buffer, '\n');
+	len = ft_strlen(*line_buffer);
+	if (ptr)
+		len = (size_t)(ptr - *line_buffer) + 1;
+	new_line = ft_substr(*line_buffer, 0, len);
+	if (!new_line)
 	{
-		free(line_buffer);
-		return (0);
+		free(*line_buffer);
+		*line_buffer = NULL;
+		return (NULL);
 	}
-	free(line_buffer);
-	ptr = ft_strchr(dup, '\n');
-	if (ptr != NULL)
+	rest = ft_strdup(*line_buffer + len);
+	if (!rest)
 	{
-		new_line = ft_substr(dup, 0, (size_t)(ptr - dup + 1));
-		free(dup);
-		return (new_line);
+		free(new_line);
+		free(*line_buffer);
+		*line_buffer = NULL;
+		return (NULL);
 	}
-	free(dup);
-	return (NULL);
+	free(*line_buffer);
+	*line_buffer = rest;
+	if ((*line_buffer)[0] == '\0')
+	{
+		free(*line_buffer);
+		*line_buffer = NULL;
+	}
+	return (new_line);
 }
 
 int main ()
 {
 	int 	fd;
 	char	*line;
-	char	*line2;
 	int		i;
-	fd = open("test.txt", O_RDONLY);
-	line = get_next_line(fd);
-	line2 = get_next_line(fd);
-	if (line == NULL)
+	fd = open("gospel.txt", O_RDONLY);
+	while (1)
 	{
+		line = get_next_line(fd);
+		if (line == NULL)
+		{
+			free(line);
+			break ;
+		}
+		i = 0;
+		while (line[i])
+		{
+			write(1, &line[i], 1);
+			i++;
+		}
 		free(line);
-		return (0);
 	}
-	i = 0;
-	while (line[i])
-	{
-		write(1, &line[i], 1);
-		i++;
-	}
-	i = 0;
-	while (line2[i])
-	{
-		write(1, &line2[i], 1);
-		i++;
-	}
-	free(line);
-	free(line2);
+	close(fd);
 	return (0);
 }
