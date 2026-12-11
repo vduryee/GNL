@@ -6,7 +6,7 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:24:52 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/10 17:44:37 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/11 10:26:34 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,24 +17,42 @@
 
 char	*get_next_line(int fd)
 {
+	static char *stash;
 	char		*buffer;
 	int			bytes_read;
 	char		*new_line;
+	char		*ptr;
 	// open the file
 	// read n bytes (n defined by the BUFFER_SIZE)
-	buffer = malloc(BUFFER_SIZE);
+	buffer = malloc(BUFFER_SIZE + 1);
 	bytes_read = read(fd, buffer, BUFFER_SIZE);
 	if (bytes_read <= 0)
 	{
 		free(buffer);
 		return (0);
 	}
+	buffer[bytes_read] = '\0';
+	stash = ft_strdup(buffer);
+	ptr = ft_strchr(stash, '\n');
+	while (ptr == NULL)
+	{
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read <= 0)
+		{
+			free(buffer);
+			return (stash);
+		}
+		buffer[bytes_read] = '\0';
+		stash = ft_strjoin(stash, buffer);
+		ptr = ft_strchr(stash, '\n');	
+	}
+	new_line = save_line(stash);
+	free(buffer);
 	// put what is read inside a temporary storage
 	// continue until end of line
 	// when EOL is found, fetch the corresponding substr
 	// and allocate memory to put it into a new str
 	// call the function until end of file
-	new_line = save_line(buffer);
 	return (new_line);
 }
 
@@ -44,7 +62,6 @@ char	*save_line(char *line_buffer)
 	//line_buffer = '\0';
 	//some substr shenanigan
 	//return (substr);	
-	static char	*stash;
 	char		*dup;
 	char		*ptr;
 	char		*new_line;
@@ -60,38 +77,40 @@ char	*save_line(char *line_buffer)
 	if (ptr != NULL)
 	{
 		new_line = ft_substr(dup, 0, (size_t)(ptr - dup + 1));
-		stash = ft_strjoin(ptr, "\0");
 		free(dup);
+		return (new_line);
 	}
-	stash = ft_strjoin(ptr, "\0");
-	printf("stash: %s\n", stash);
-	return (new_line);
+	free(dup);
+	return (NULL);
 }
 
 int main ()
 {
-	int fd;
+	int 	fd;
 	char	*line;
-	char	*tmp;
+	char	*line2;
+	int		i;
 	fd = open("test.txt", O_RDONLY);
 	line = get_next_line(fd);
+	line2 = get_next_line(fd);
 	if (line == NULL)
 	{
 		free(line);
 		return (0);
 	}
-	tmp = ft_strjoin(line, "\n");
-	free(line);
-	int i = 0;
-	while (tmp[i])
-		i++;
-	tmp[i] = '\0';
 	i = 0;
-	while (tmp[i])
+	while (line[i])
 	{
-		write(1, &tmp[i], 1);
+		write(1, &line[i], 1);
 		i++;
 	}
-	free(tmp);
+	i = 0;
+	while (line2[i])
+	{
+		write(1, &line2[i], 1);
+		i++;
+	}
+	free(line);
+	free(line2);
 	return (0);
 }
