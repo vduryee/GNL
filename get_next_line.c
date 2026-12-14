@@ -6,7 +6,7 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:24:52 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/14 09:48:00 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/14 10:40:04 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,12 +23,37 @@ static char	*free_all(char *buffer, char **stash)
 	return (NULL);
 }
 
+static char	*read_line(int	fd, char *stash, char *buffer)
+{
+	ssize_t		bytes_read;
+	char		*joined;
+
+	buffer[0] = '\0';
+	while (!ft_strchr(buffer, '\n'))
+	{
+		bytes_read = read(fd, buffer, BUFFER_SIZE);
+		if (bytes_read == 0)
+			break ;
+		if (bytes_read < 0)
+			return (free_all(buffer, &stash));
+		buffer[bytes_read] = '\0';
+		if (!stash)
+			stash = ft_strdup("");
+		if (!stash)
+			return (NULL);
+		joined = ft_strjoin(stash, buffer);
+		if (!joined)
+			return (free_all(buffer, &stash));
+		free(stash);
+		stash = joined;
+	}
+	return (stash);
+}
+
 char	*get_next_line(int fd)
 {
 	static char	*stash;
 	char		*buffer;
-	char		*joined;
-	ssize_t		bytes_read;
 	char		*new_line;
 
 	if (fd < 0 || BUFFER_SIZE <= 0)
@@ -38,29 +63,7 @@ char	*get_next_line(int fd)
 	buffer = malloc(BUFFER_SIZE + 1);
 	if (!buffer)
 		return (NULL);
-	while (1)
-	{
-		bytes_read = read(fd, buffer, BUFFER_SIZE);
-		if (bytes_read < 0)
-			return (free_all(buffer, &stash));
-		if (bytes_read == 0)
-			break ;
-		buffer[bytes_read] = '\0';
-		if (!stash)
-			stash = ft_strdup("");
-		if (!stash)
-		{
-			free(buffer);
-			return (NULL);
-		}
-		joined = ft_strjoin(stash, buffer);
-		if (!joined)
-			return (free_all(buffer, &stash));
-		free(stash);
-		stash = joined;
-		if (ft_strchr(stash, '\n'))
-			break ;
-	}
+	stash = read_line(fd, stash, buffer);
 	free(buffer);
 	if (!stash)
 		return (NULL);
