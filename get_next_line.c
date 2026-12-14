@@ -6,7 +6,7 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:24:52 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/14 14:39:42 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/14 15:19:45 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,17 +23,7 @@ static char	*free_all(char *buffer, char **stash)
 	return (NULL);
 }
 
-static char	*free_buffer(char **line_buffer)
-{
-	if (line_buffer && *line_buffer)
-	{
-		free(*line_buffer);
-		*line_buffer = NULL;
-	}
-	return (NULL);
-}
-
-static char	*read_line(int	fd, char *stash, char *buffer)
+static char	*read_line(int fd, char *stash, char *buffer)
 {
 	ssize_t		bytes_read;
 	char		*joined;
@@ -45,7 +35,7 @@ static char	*read_line(int	fd, char *stash, char *buffer)
 		if (bytes_read == 0)
 			break ;
 		if (bytes_read < 0)
-			return (free_buffer(&stash));
+			return (free_all(NULL, &stash));
 		buffer[bytes_read] = '\0';
 		if (!stash)
 			stash = ft_strdup("");
@@ -53,35 +43,14 @@ static char	*read_line(int	fd, char *stash, char *buffer)
 			return (NULL);
 		joined = ft_strjoin(stash, buffer);
 		if (!joined)
-			return (free_buffer(&stash));
+			return (free_all(NULL, &stash));
 		free(stash);
 		stash = joined;
 	}
 	return (stash);
 }
 
-char	*get_next_line(int fd)
-{
-	static char	*stash;
-	char		*buffer;
-	char		*new_line;
-
-	if (fd < 0 || BUFFER_SIZE <= 0)
-		return (NULL);
-	if (stash && ft_strchr(stash, '\n'))
-		return (save_line(&stash));
-	buffer = malloc(BUFFER_SIZE + 1);
-	if (!buffer)
-		return (NULL);
-	stash = read_line(fd, stash, buffer);
-	free(buffer);
-	if (!stash)
-		return (NULL);
-	new_line = save_line(&stash);
-	return (new_line);
-}
-
-char	*save_line(char **line_buffer)
+static char	*save_line(char **line_buffer)
 {
 	char		*ptr;
 	char		*new_line;
@@ -96,7 +65,7 @@ char	*save_line(char **line_buffer)
 		len = (size_t)(ptr - *line_buffer) + 1;
 	new_line = ft_substr(*line_buffer, 0, len);
 	if (!new_line)
-		return (free_buffer(line_buffer));
+		return (free_all(NULL, line_buffer));
 	rest = ft_strdup(*line_buffer + len);
 	if (!rest)
 		return (free_all(new_line, line_buffer));
@@ -107,5 +76,26 @@ char	*save_line(char **line_buffer)
 		free(*line_buffer);
 		*line_buffer = NULL;
 	}
+	return (new_line);
+}
+
+char	*get_next_line(int fd)
+{
+	static char	*stash;
+	char		*buffer;
+	char		*new_line;
+
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	if (stash && ft_strchr(stash, '\n'))
+		return (save_line(&stash));
+	buffer = malloc(BUFFER_SIZE + 1);
+	if (!buffer)
+		return (free_all(NULL, &stash));
+	stash = read_line(fd, stash, buffer);
+	free(buffer);
+	if (!stash)
+		return (NULL);
+	new_line = save_line(&stash);
 	return (new_line);
 }
