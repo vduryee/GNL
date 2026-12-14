@@ -6,7 +6,7 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:24:52 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/14 10:40:04 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/14 13:56:25 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,16 @@ static char	*free_all(char *buffer, char **stash)
 	return (NULL);
 }
 
+static char	*free_buffer(char **line_buffer)
+{
+	if (line_buffer && *line_buffer)
+	{
+		free(*line_buffer);
+		*line_buffer = NULL;
+	}
+	return (NULL);
+}
+
 static char	*read_line(int	fd, char *stash, char *buffer)
 {
 	ssize_t		bytes_read;
@@ -35,7 +45,7 @@ static char	*read_line(int	fd, char *stash, char *buffer)
 		if (bytes_read == 0)
 			break ;
 		if (bytes_read < 0)
-			return (free_all(buffer, &stash));
+			return (free_buffer(&stash));
 		buffer[bytes_read] = '\0';
 		if (!stash)
 			stash = ft_strdup("");
@@ -43,7 +53,7 @@ static char	*read_line(int	fd, char *stash, char *buffer)
 			return (NULL);
 		joined = ft_strjoin(stash, buffer);
 		if (!joined)
-			return (free_all(buffer, &stash));
+			return (free_buffer(&stash));
 		free(stash);
 		stash = joined;
 	}
@@ -86,11 +96,7 @@ char	*save_line(char **line_buffer)
 		len = (size_t)(ptr - *line_buffer) + 1;
 	new_line = ft_substr(*line_buffer, 0, len);
 	if (!new_line)
-	{
-		free(*line_buffer);
-		*line_buffer = NULL;
-		return (NULL);
-	}
+		return (free_buffer(line_buffer));
 	rest = ft_strdup(*line_buffer + len);
 	if (!rest)
 		return (free_all(new_line, line_buffer));
