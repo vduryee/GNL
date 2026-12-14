@@ -6,11 +6,22 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:24:52 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/11 13:13:32 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/14 09:48:00 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
+
+static char	*free_all(char *buffer, char **stash)
+{
+	free(buffer);
+	if (stash && *stash)
+	{
+		free(*stash);
+		*stash = NULL;
+	}
+	return (NULL);
+}
 
 char	*get_next_line(int fd)
 {
@@ -20,6 +31,8 @@ char	*get_next_line(int fd)
 	ssize_t		bytes_read;
 	char		*new_line;
 
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
 	if (stash && ft_strchr(stash, '\n'))
 		return (save_line(&stash));
 	buffer = malloc(BUFFER_SIZE + 1);
@@ -29,12 +42,7 @@ char	*get_next_line(int fd)
 	{
 		bytes_read = read(fd, buffer, BUFFER_SIZE);
 		if (bytes_read < 0)
-		{
-			free(buffer);
-			free(stash);
-			stash = NULL;
-			return (NULL);
-		}
+			return (free_all(buffer, &stash));
 		if (bytes_read == 0)
 			break ;
 		buffer[bytes_read] = '\0';
@@ -47,12 +55,7 @@ char	*get_next_line(int fd)
 		}
 		joined = ft_strjoin(stash, buffer);
 		if (!joined)
-		{
-			free(buffer);
-			free(stash);
-			stash = NULL;
-			return (NULL);
-		}
+			return (free_all(buffer, &stash));
 		free(stash);
 		stash = joined;
 		if (ft_strchr(stash, '\n'))
@@ -87,12 +90,7 @@ char	*save_line(char **line_buffer)
 	}
 	rest = ft_strdup(*line_buffer + len);
 	if (!rest)
-	{
-		free(new_line);
-		free(*line_buffer);
-		*line_buffer = NULL;
-		return (NULL);
-	}
+		return (free_all(new_line, line_buffer));
 	free(*line_buffer);
 	*line_buffer = rest;
 	if ((*line_buffer)[0] == '\0')
@@ -103,28 +101,28 @@ char	*save_line(char **line_buffer)
 	return (new_line);
 }
 
-int main ()
-{
-	int 	fd;
-	char	*line;
-	int		i;
-	fd = open("gospel.txt", O_RDONLY);
-	while (1)
-	{
-		line = get_next_line(fd);
-		if (line == NULL)
-		{
-			free(line);
-			break ;
-		}
-		i = 0;
-		while (line[i])
-		{
-			write(1, &line[i], 1);
-			i++;
-		}
-		free(line);
-	}
-	close(fd);
-	return (0);
-}
+// int main ()
+// {
+// 	int 	fd;
+// 	char	*line;
+// 	int		i;
+// 	fd = open("gospel.txt", O_RDONLY);
+// 	while (1)
+// 	{
+// 		line = get_next_line(fd);
+// 		if (line == NULL)
+// 		{
+// 			free(line);
+// 			break ;
+// 		}
+// 		i = 0;
+// 		while (line[i])
+// 		{
+// 			write(1, &line[i], 1);
+// 			i++;
+// 		}
+// 		free(line);
+// 	}
+// 	close(fd);
+// 	return (0);
+// }

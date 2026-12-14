@@ -6,7 +6,7 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:25:50 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/10 13:45:07 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/14 09:13:50 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -106,8 +106,8 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 		empty_str = ft_strdup("");
 		return (empty_str);
 	}
-	if (len > ft_strlen(s))
-		len = ft_strlen(s);
+	if (len > (ft_strlen(s) - start))
+		len = ft_strlen(s) - start;
 	res = malloc(sizeof(char) * len + 1);
 	if (!res)
 		return (NULL);
