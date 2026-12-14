@@ -6,7 +6,7 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:24:52 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/14 13:56:25 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/14 14:39:42 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,29 +109,3 @@ char	*save_line(char **line_buffer)
 	}
 	return (new_line);
 }
-
-// int main ()
-// {
-// 	int 	fd;
-// 	char	*line;
-// 	int		i;
-// 	fd = open("gospel.txt", O_RDONLY);
-// 	while (1)
-// 	{
-// 		line = get_next_line(fd);
-// 		if (line == NULL)
-// 		{
-// 			free(line);
-// 			break ;
-// 		}
-// 		i = 0;
-// 		while (line[i])
-// 		{
-// 			write(1, &line[i], 1);
-// 			i++;
-// 		}
-// 		free(line);
-// 	}
-// 	close(fd);
-// 	return (0);
-// }

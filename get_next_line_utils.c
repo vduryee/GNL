@@ -6,7 +6,7 @@
 /*   By: vduryee <vduryee@student.42angouleme.fr    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/07 10:25:50 by vduryee           #+#    #+#             */
-/*   Updated: 2026/12/14 14:26:21 by vduryee          ###   ########.fr       */
+/*   Updated: 2026/12/14 14:34:16 by vduryee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ size_t	ft_strlen(const char *s)
 
 char	*ft_strchr(const char *s, int c)
 {
-	int		i;
+	size_t	i;
 	char	*ptr;
 
 	i = 0;
@@ -45,9 +45,9 @@ char	*ft_strchr(const char *s, int c)
 char	*ft_strjoin(char const *s1, char const *s2)
 {
 	char			*res;
-	unsigned int	len;
-	unsigned int	i;
-	unsigned int	j;
+	size_t			len;
+	size_t			i;
+	size_t			j;
 
 	if (!s1 || !s2)
 		return (NULL);
